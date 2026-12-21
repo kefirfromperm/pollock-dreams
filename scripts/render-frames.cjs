@@ -5,7 +5,8 @@
 //   node scripts/render-frames.cjs [--page P] [--seed N] [--seconds S] [--fps F]
 //                                  [--width W] [--height H] [--skip S] [--events F]
 //
-//   page   the painting (default pollock-dreams.html)
+//   page   the painting (default pollock-dreams.html), with its settings
+//          in the address if any (black-holes.html?K=0)
 //   skip   seconds painted before the first frame is written (default 0)
 //   events a JSON file to write what the painting did each frame, for music
 //          that hears it: how it poured (its pour events) or what the wall
@@ -31,7 +32,7 @@ const pageName = args.page ?? 'pollock-dreams.html';
 const seed = args.seed ?? 1, seconds = args.seconds ?? 600, fps = args.fps ?? 30;
 const width = args.width ?? 1920, height = args.height ?? 1080, skip = args.skip ?? 0, eventsFile = args.events;
 const frames = Math.round(seconds * fps), root = path.resolve(__dirname, '..');
-const webgl = /getContext\('webgl/.test(fs.readFileSync(path.join(root, pageName), 'utf8'));
+const webgl = /getContext\('webgl/.test(fs.readFileSync(path.join(root, pageName.split('?')[0]), 'utf8'));
 
 const browserPath = ['/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome']
   .find(p => fs.existsSync(p));
