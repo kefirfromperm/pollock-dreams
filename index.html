@@ -127,9 +127,13 @@
   @media (min-width: 700px) and (max-width: 1079.98px) {
     .work:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: var(--work); }
   }
-  /* three to a row, a fourth hangs in the middle below them */
+  /* three to a row (each two of six columns); a last one alone hangs in the middle
+     below them, a last two side by side in the middle */
   @media (min-width: 1080px) {
-    .work:last-child:nth-child(3n+1) { grid-column: 2; }
+    main { grid-template-columns: repeat(6, 1fr); }
+    .work { grid-column: span 2; }
+    .work:last-child:nth-child(3n+1) { grid-column: 3 / span 2; }
+    .work:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
   }
   /* a ceiling spot on each painting */
   .work::before {
@@ -314,6 +318,18 @@
       <p>A small Roman town seen from straight above, lit by the sun or the moon as they stand by your clock, its people at their trades, on and on.</p>
     </figcaption>
   </figure>
+
+  <figure class="work" style="margin:0">
+    <a class="frame" href="squeegee-dreams.html" aria-label="Squeegee Dreams">
+      <span class="mat"><img src="previews/squeegee-dreams.jpg" width="800" height="1000"
+        alt="Orange, red, blue and grey paint dragged across one another with a squeegee, scraped and broken, the coats beneath showing through"></span>
+    </a>
+    <figcaption class="placard">
+      <h2><a href="squeegee-dreams.html">Squeegee Dreams</a></h2>
+      <div class="medium">Generative squeegee painting, endless · with music after Steve Reich</div>
+      <p>Wet paint dragged with a squeegee over drying paint forever, laid on, scraped off and smeared, after Gerhard Richter’s abstract paintings.</p>
+    </figcaption>
+  </figure>
 </main>
 
 <section class="statement room" aria-labelledby="statement-title">
@@ -373,7 +389,16 @@
     Roman name; they grow hungry and tired, eat and sleep, and otherwise do what was done at that hour of the
     Roman day, the hours counted from sunrise as the Romans counted them — the fields, the forum, the baths,
     dinner on couches, the watch going round with torches — and on a feast day the whole town fills the
-    theatre or the arena. It can be looked at whole, or from so close that a single passer-by is a hand’s breadth across.</p>
+    theatre or the arena. It can be looked at whole, or from so close that a single passer-by is a hand’s breadth across.
+    <a href="squeegee-dreams.html"><em>Squeegee Dreams</em></a> goes back to the studio, and to the tool
+    Gerhard Richter made his own: a long blade dragged across wet paint. Here paint has a thickness as well as
+    a colour. The blade, loaded with colours side by side, lays them on in a coat as thick as the gap under its
+    edge, scrapes up whatever stands higher and carries it on, and where it runs dry it skips, so that the coats
+    beneath show through, broken. That gap is fractal — rough along the blade at every scale, as a worn edge is,
+    and changing with the pressure of the hand — and the blades and their drags come in every size by a power
+    law, from a short pull to a sweep right across, so the painting is worked at every scale at once. Wet paint
+    is smeared while it is still wet and dries, slowly, into the coats below; and the colours move from one of
+    Richter’s series to another, from the greys of the <em>Cage</em> paintings to the blazing colours of his last.</p>
 
   <p>Each painting has its own music, composed by the same means and played live rather than recorded:
     chords walked by 1/f noise, notes falling on three time scales in the same proportions as the strokes
@@ -389,8 +414,12 @@
     waves go by. The town too is heard only as itself: the anvil, the saw and the chisel,
     talk in the streets, the crowd at the play, the beasts each with its own cry, the fountains, the mills,
     birds by day and crickets and an owl by night — whatever is in view, and the quieter each thing the
-    more of the town is seen at once. Image and sound keep one pulse — the 1/f rhythm found in
-    heartbeats, coastlines and the flow of rivers.</p>
+    more of the town is seen at once. The squeegee is heard as it drags, its rubber rasping and the paint
+    sucking under it, from where it is; and its music is after Steve Reich, who wrote <em>Reich/Richter</em> for a
+    film made from Richter’s paintings: two marimbas play one short figure on a steady pulse, one now and then
+    pulling a beat ahead of the other, so slowly that their notes smear into each other as the paint does under
+    the blade, until they lock again, while soft winds pulse its chords in breaths. Image and sound keep
+    one pulse — the 1/f rhythm found in heartbeats, coastlines and the flow of rivers.</p>
 
   <p>The work belongs to a lineage that runs from the Abstract Expressionists’ faith in process, through
     the instruction drawings of Sol LeWitt and the plotter works of Vera Molnár, to the generative practice

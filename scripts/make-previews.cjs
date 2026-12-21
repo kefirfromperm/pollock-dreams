@@ -28,6 +28,8 @@ const PAINTINGS = [
   // the town of its Open Graph image, in the morning sun (its seed and hour the page's own)
   { page: 'roman-town.html', seed: 5, out: 'previews/roman-town.jpg', webgl: true, seconds: 1,
     query: 'seed=5&time=2026-06-21T10:00' },
+  // dragged for five minutes, coat over coat
+  { page: 'squeegee-dreams.html', seed: 23, out: 'previews/squeegee-dreams.jpg', seconds: 300 },
 ].filter(p => !args.only || p.page === args.only);
 const browserPath = ['/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome']
   .find(p => fs.existsSync(p));

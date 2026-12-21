@@ -15,6 +15,8 @@
 //   node scripts/make-og-endless.cjs --page roman-town.html --text "Roman Town" \
 //                                    --query "seed=5&time=2026-06-21T10:00" \
 //                                    --seed 5 --seconds 1 --out og/og-roman-town.png
+//   node scripts/make-og-endless.cjs --page squeegee-dreams.html --text "Squeegee Dreams" \
+//                                    --seed 23 --seconds 300 --out og/og-squeegee.png
 //
 // (--query: the page's own parameters, e.g. a town's seed and hour)
 //

@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8J2V3WVJ2Z"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-8J2V3WVJ2Z');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squeegee Dreams</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="One abstract painting dragged forever with a squeegee, after Gerhard Richter: wet paint pulled over drying paint, laid on, scraped off, smeared, layer over layer.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Art Meditation">
+<meta property="og:title" content="Squeegee Dreams">
+<meta property="og:description" content="Wet paint dragged with a squeegee over drying paint forever, laid on, scraped off and smeared, after Gerhard Richter’s abstract paintings.">
+<meta property="og:url" content="https://digitalartmeditation.com/squeegee-dreams.html">
+<meta property="og:image" content="https://digitalartmeditation.com/og/og-squeegee.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="“Squeegee Dreams” written in poured cursive lines over streaks of paint dragged with a squeegee">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Squeegee Dreams">
+<meta name="twitter:description" content="Wet paint dragged with a squeegee over drying paint forever, laid on, scraped off and smeared, after Gerhard Richter’s abstract paintings.">
+<meta name="twitter:image" content="https://digitalartmeditation.com/og/og-squeegee.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8a8985; }
+  canvas {
+    display: block; position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); cursor: pointer;
+  }
+  #hint {
+    position: fixed; left: 16px; bottom: 14px; max-width: calc(100vw - 260px); /* (clear of the sound buttons) */
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #f4efe3; background: rgba(20,17,15,.55);
+    padding: 6px 10px; border-radius: 4px;
+    transition: opacity 1.2s; pointer-events: none;
+  }
+  #hint.hidden { opacity: 0; }
+  #swatches { display: flex; gap: 3px; margin-bottom: 5px; }
+  #swatches span { width: 14px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(244,239,227,.35); }
+  #sounds { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 6px; }
+  #sounds button {
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #f4efe3; background: rgba(20,17,15,.55);
+    padding: 6px 10px; border: 0; border-radius: 4px; cursor: pointer;
+    transition: opacity 1.2s; opacity: 1;
+  }
+  #sounds.dim button { opacity: .35; }
+  #sounds button:hover, #sounds button:focus-visible { opacity: 1; }
+  @media (max-width: 560px) {
+    #hint { max-width: calc(100vw - 32px); bottom: 52px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint"><div id="swatches"></div><div id="hintText"></div></div>
+<div id="sounds">
+  <button id="scrape" type="button" aria-pressed="false">∘ squeegee: off</button>
+  <button id="sound" type="button" aria-pressed="false">♪ music: off</button>
+</div>
+<script src="pollock.js"></script>
+<script src="squeegee-music.js"></script>
+<script>
+(() => {
+  const PD = PollockDreams, { TAU } = PD;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const hint = document.getElementById('hint');
+  const hintText = document.getElementById('hintText');
+  const swatchBox = document.getElementById('swatches');
+  const sounds = document.getElementById('sounds');
+  const sound = document.getElementById('sound');
+  const scrapeButton = document.getElementById('scrape');
+
+  // the same painting again with ?seed=…
+  const query = new URLSearchParams(location.search);
+  const seed = query.has('seed') ? +query.get('seed') | 0 : (Math.random() * 1e9) | 0;
+  const rng = PD.mulberry32(seed);
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(TAU * rng());
+  const sample = (min, max, a) => { // power law truncated to [min, max]
+    const lo = min ** -a, hi = max ** -a;
+    return (lo - rng() * (lo - hi)) ** (-1 / a);
+  };
+
+  // ---- the canvas ----
+  // The paint is a grid of cells, each about a css px (fewer on a big
+  // screen), drawn at that size and stretched to the screen. Each cell holds
+  // two coats: the dry paint below, its colour and how thick it has grown,
+  // and the wet paint on it, its colour and thickness. The wet paint covers
+  // the dry the more the thicker it is (thinly, it is a veil the dry colour
+  // shows through), and it dries into it as time goes by, unseen: what dries
+  // keeps its colour, so nothing changes but what a squeegee can still move.
+  const MAX_CELLS = 2.2e6;
+  const [W, H, VW, VH] = PD.canvasSize();
+  const CELL = Math.max(1, Math.sqrt(W * H / MAX_CELLS));
+  const GW = Math.ceil(W / CELL), GH = Math.ceil(H / CELL), N = GW * GH;
+  canvas.width = GW; canvas.height = GH;
+  canvas.style.width = GW * CELL + 'px';
+  canvas.style.height = GH * CELL + 'px';
+  const img = ctx.createImageData(GW, GH), px = new Uint32Array(img.data.buffer);
+
+  const dR = new Float32Array(N), dG = new Float32Array(N), dB = new Float32Array(N), hd = new Float32Array(N);
+  const wR = new Float32Array(N), wG = new Float32Array(N), wB = new Float32Array(N), hw = new Float32Array(N);
+  const weave = new Float32Array(N);
+
+  const H0 = 0.09;          // wet paint this thick lets 1/e of the dry colour through
+  const TAU_DRY = 80;       // s: wet paint half dry in about a minute
+  const TAU_RELIEF = 600;   // s: dry paint's relief sinks away (so it never piles up for good)
+  const SWEEP = 3;          // s: the drying goes over every row this often
+
+  // linear light ⇄ sRGB
+  const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const hexLin = h => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16)));
+  const LUT = new Uint8Array(4096);
+  for (let i = 0; i < 4096; i++) {
+    const v = i / 4095;
+    LUT[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  }
+
+  // ---- the palettes ----
+  // After Richter's abstract paintings, series by series (colours by eye):
+  // ground, the soft fields painted first; paint, what the squeegee is loaded
+  // with, and how often.
+  const PALETTES = [
+    { name: 'the Cage paintings, 2006', ground: ['#d9d6cf', '#9a9890', '#c9b23a', '#a33a2a', '#3d6b48'],
+      paint: [['#e8e6e0', 3], ['#bdbab3', 3], ['#8d8b85', 2], ['#55534f', 1], ['#d8b52c', 1], ['#b5352a', 0.8], ['#2f6a46', 0.8], ['#1d1c1b', 0.4]] },
+    { name: 'Birkenau, 2014', ground: ['#2a2826', '#b0302a', '#3b6b3f', '#c9c6be'],
+      paint: [['#141312', 3], ['#efeee9', 2.5], ['#77746e', 2], ['#a9a6a0', 1.5], ['#a82e27', 0.8], ['#2f5e3a', 0.7]] },
+    { name: 'the abstract paintings of the 1990s', ground: ['#e1c437', '#b72d28', '#2b4f9a', '#e8e4da'],
+      paint: [['#c8292a', 2], ['#e9c22f', 2], ['#24479a', 1.6], ['#2c6d4a', 1.2], ['#efebe1', 1.5], ['#191817', 0.6], ['#d8732a', 0.6]] },
+    { name: 'Ice, 1989', ground: ['#c7d3dc', '#4d6f95', '#b8452f'],
+      paint: [['#e9eef1', 3], ['#9fb4c6', 2], ['#3e6491', 1.8], ['#1f2f4a', 0.8], ['#b9442e', 0.7], ['#d8d2c4', 1]] },
+    { name: 'January, December, November, 1989', ground: ['#2b2d31', '#4b4f57', '#6d5a49'],
+      paint: [['#16171a', 3], ['#3b3f47', 2], ['#7a7e86', 1.4], ['#c9cbcc', 0.8], ['#2a3b5a', 0.8], ['#7b3324', 0.4]] },
+    { name: 'Forest, 2005', ground: ['#3e5a3c', '#9aa39a', '#d8d6cc'],
+      paint: [['#2d4a31', 2], ['#6f8a5a', 1.6], ['#c7c9c0', 2], ['#8b8e88', 1.2], ['#191b18', 0.7], ['#b63b2c', 0.5], ['#d4b43a', 0.4]] },
+    { name: 'the last abstract paintings, 2016–17', ground: ['#e04a2a', '#f0c63a', '#2a7a5a', '#3054a8'],
+      paint: [['#e2382c', 2], ['#f2c534', 2], ['#22865a', 1.5], ['#2f56b0', 1.5], ['#ef7fa0', 0.8], ['#f4f1ea', 1.2], ['#e8792a', 0.8], ['#1a1a1a', 0.4]] },
+    { name: 'the grey paintings, 1970s', weight: 0.4, ground: ['#8a8985', '#6c6b68', '#a3a29e'],
+      paint: [['#a7a6a2', 2], ['#7d7c78', 2], ['#5a5956', 1.5], ['#c9c8c4', 1], ['#3c3b39', 0.6]] },
+    { name: 'Red-Blue-Yellow, 1972', weight: 0.6, ground: ['#e8e4da', '#c0302b', '#2f4fa2', '#e8c33a'],
+      paint: [['#c3282b', 2], ['#2b4aa3', 2], ['#ecc43a', 2], ['#efebe0', 0.5]] },
+    { name: 'the abstract paintings of the 1980s', ground: ['#e86a3a', '#3a6ad0', '#f2d64a', '#8fd0c8'],
+      paint: [['#d82f3a', 1.5], ['#f4d23a', 1.5], ['#2050c0', 1.5], ['#1d8a6a', 1], ['#f6f3ea', 1], ['#151515', 0.6], ['#f08a2a', 0.8]] },
+  ].map(p => ({ ...p, weight: p.weight ?? 1, groundLin: p.ground.map(hexLin),
+    paintLin: p.paint.map(([h, w]) => ({ hex: h, c: hexLin(h), w })) }));
+  const pickWeighted = (list, w) => {
+    let t = rng() * list.reduce((s, x) => s + w(x), 0);
+    for (const x of list) if ((t -= w(x)) <= 0) return x;
+    return list[list.length - 1];
+  };
+
+  // ---- fractal noise ----
+  // 1D fractional Brownian noise, n long, mean 0 and spread 1: octaves of
+  // smoothly joined random values every 1, 2, 4… cells, the coarser the
+  // stronger by hurst, so it looks alike at every scale.
+  function fbm(n, hurst, from = 1) {
+    const out = new Float32Array(n);
+    for (let s = from; s < 2 * n; s *= 2) {
+      const v = Array.from({ length: Math.ceil(n / s) + 2 }, gauss), amp = s ** hurst, off = rng() * s;
+      for (let i = 0; i < n; i++) {
+        const x = (i + off) / s, j = x | 0, f = x - j, ff = f * f * (3 - 2 * f);
+        out[i] += amp * (v[j] + (v[j + 1] - v[j]) * ff);
+      }
+    }
+    let m = 0, q = 0;
+    for (let i = 0; i < n; i++) m += out[i];
+    m /= n;
+    for (let i = 0; i < n; i++) q += (out[i] -= m) ** 2;
+    const k = 1 / Math.sqrt(q / n || 1);
+    for (let i = 0; i < n; i++) out[i] *= k;
+    return out;
+  }
+  // 2D value noise, smooth, at about scale cells, for the ground
+  function noise2(scale) {
+    const gw = Math.ceil(GW / scale) + 2, gh = Math.ceil(GH / scale) + 2, v = Float32Array.from({ length: gw * gh }, rng);
+    return (x, y) => {
+      const fx = x / scale, fy = y / scale, i = fx | 0, j = fy | 0;
+      let u = fx - i, w = fy - j;
+      u = u * u * (3 - 2 * u); w = w * w * (3 - 2 * w);
+      const a = v[j * gw + i], b = v[j * gw + i + 1], c = v[(j + 1) * gw + i], d = v[(j + 1) * gw + i + 1];
+      return a + (b - a) * u + (c - a + (a - b + d - c) * u) * w;
+    };
+  }
+
+  // ---- the ground ----
+  // The painting starts, as Richter's do, from soft colour fields brushed
+  // and blurred into each other, which the squeegee then works over; and a
+  // canvas weave under it all, felt wherever the paint is thin.
+  function ground(pal) {
+    const cols = pal.groundLin, K = cols.length, S = Math.min(GW, GH);
+    const fields = cols.map(() => { const a = noise2(S * 0.45), b = noise2(S * 0.18), c = noise2(S * 0.07);
+      return (x, y) => a(x, y) + 0.35 * b(x, y) + 0.08 * c(x, y); });
+    const sharp = 5 + rng() * 5, wk = new Float32Array(K);
+    // the weave: every thread a little thicker or thinner than the next, warp and weft
+    const warp = fbm(GW, 0.2), weft = fbm(GH, 0.2);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const k = y * GW + x;
+      let s = 0;
+      for (let c = 0; c < K; c++) s += wk[c] = Math.exp(sharp * fields[c](x, y));
+      let r = 0, g = 0, b = 0;
+      for (let c = 0; c < K; c++) { const t = wk[c] / s; r += cols[c][0] * t; g += cols[c][1] * t; b += cols[c][2] * t; }
+      dR[k] = r; dG[k] = g; dB[k] = b; hd[k] = 0; hw[k] = 0;
+      weave[k] = 0.012 * (warp[x] + weft[y] + 0.5 * (rng() - 0.5));
+    }
+  }
+
+  // ---- the squeegee ----
+  // One pass: a squeegee's blade, L cells long, lying across the canvas,
+  // dragged along it len cells, straight across or straight down, as
+  // Richter drags his. Its edge rides the dry paint (the rubber gives a
+  // little, so it sinks into hollows less than it rises over bumps), its
+  // gap above it varying along the blade as fractal noise does, with burrs
+  // in its edge, and changing as it goes, as the hand presses harder or
+  // lighter. Wet paint standing above the gap is scraped up by the blade and
+  // carried; where there is room below the gap, the paint it carries is
+  // laid down, filling it, until it runs out. Three ways of working it:
+  //   lay:    loaded with colours side by side, laid on in a coat as thick as
+  //           the gap, thinning and running out, wet paint above it scraped up;
+  //   kiss:   loaded and held lightly, so it touches only the tops of the
+  //           paint's relief and leaves its colour there, broken;
+  //   scrape: clean and pressed hard, taking the wet paint off, the coats
+  //           beneath showing, and smearing what it takes further on.
+  // Its sizes and its drags' lengths follow power laws, many short and
+  // a few right across, so the painting is made at every scale at once.
+  const FIRST_PASSES = 4, FLEX = 0.7, KP = 0.9, TOP = 0.45, SMEAR = 0.06, FELT = 0.15; // FELT: how much of the weave the blade feels
+
+  let pal = pickWeighted(PALETTES, p => p.weight), lastPal = pal, palLeft = 12 + (rng() * 10 | 0), passes = 0;
+  let horizBias = rng() < 0.5 ? 0.75 : 0.35, biasLeft = 6 + (rng() * 8 | 0);
+
+  function loadColours(kind) {
+    const n = kind === 'kiss' ? 1 + (rng() < 0.4) : pickWeighted([1, 2, 3, 4], k => [0.3, 0.33, 0.22, 0.15][k - 1]);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const from = rng() < 0.12 && lastPal !== pal ? lastPal : pal;
+      const p = pickWeighted(from.paintLin, x => x.w);
+      // each loading mixed a little differently on the palette
+      const t = gauss() * 0.06, c = p.c.map(v => t > 0 ? v + (1 - v) * t * 0.6 : v * (1 + t));
+      out.push(c.map(v => clamp(v * (1 + gauss() * 0.04), 0, 1)));
+    }
+    return out;
+  }
+
+  function newPass() {
+    passes++;
+    if (--palLeft <= 0) {
+      lastPal = pal;
+      while (pal === lastPal) pal = pickWeighted(PALETTES, p => p.weight);
+      palLeft = 10 + (rng() * 12 | 0);
+    }
+    if (--biasLeft <= 0) { horizBias = rng() < 0.5 ? 0.8 : 0.3; biasLeft = 4 + (rng() * 10 | 0); }
+    // the first few: broad sweeps laid right across, so the ground isn't bare for long
+    const early = passes <= FIRST_PASSES;
+    const r = rng(), kind = early || r < 0.55 ? 'lay' : r < 0.75 ? 'kiss' : 'scrape';
+    const horiz = rng() < horizBias, along = horiz ? GW : GH, across = horiz ? GH : GW;
+    const L = Math.round(across * (early ? 0.55 + rng() * 0.7 : kind === 'scrape' ? sample(0.15, 1.25, 0.5) : sample(0.25, 1.3, 0.4)));
+    const a0 = Math.round(rng() * (across + 0.3 * L) - 0.65 * L);
+    const len = Math.round(along * (early ? 1.1 : sample(0.3, 1.1, 0.6)));
+    const dir = rng() < 0.5 ? 1 : -1;
+    let s0;
+    if (rng() < 0.7 || len >= along) s0 = dir > 0 ? -2 : along + 1; // from the edge
+    else s0 = dir > 0 ? Math.round(rng() * (along - len)) : Math.round(along - rng() * (along - len));
+    const steps = len + 2;
+
+    // the gap: g0 on average, fractal along the blade, turning slowly as it goes
+    const g0 = kind === 'scrape' ? 0.02 + rng() * 0.09 : kind === 'kiss' ? 0.5 : 0.17 * Math.exp(gauss() * 0.45);
+    const rough = kind === 'scrape' ? 0.5 + rng() * 0.6 : 0.35 + rng() * 0.45;
+    const A = fbm(L, 0.55), B = fbm(L, 0.55), C = fbm(L, 0.55), F = new Float32Array(L), E = new Float32Array(L);
+    for (let i = 0; i < L; i++) F[i] = gauss() * 0.04;
+    for (let n = rng() * (1 + L / 250) | 0; n--;) { // burrs: nicks in its edge, ridges left behind
+      const at = rng() * L | 0, w = 2 + (rng() * 5 | 0), d = 0.3 + rng() * 0.9;
+      for (let i = at; i < Math.min(L, at + w); i++) F[i] += d;
+    }
+    const taper = L * (0.02 + rng() * 0.05);
+    for (let i = 0; i < L; i++) { const e = clamp(Math.min(i, L - 1 - i) / taper * (1 + 0.3 * A[i]), 0, 1); E[i] = e * e * (3 - 2 * e); }
+    const pressure = fbm(steps, 0.8, 4), drift = fbm(steps, 0.9, 8), pace = fbm(steps, 0.8, 8);
+    const wob = 1 + rng() * L * 0.012, omega = TAU / (len * (0.4 + rng()));
+    // where its paint sticks and where it skips: rough along the blade, in
+    // patches drawn out along the drag, the more broken the less it carries
+    // (three fields, mixed by a point wandering at random over a sphere, so it never comes back the same)
+    const S1 = fbm(L, 0.35, 2), S2 = fbm(L, 0.35, 2), S3 = fbm(L, 0.35, 2), omegaS = 1 / (8 + 80 * rng()), stick = 0.55 + 0.45 * rng();
+
+    // the load: colours side by side along the blade, in blobs, sharp between
+    const carry = new Float32Array(L), cR = new Float32Array(L), cG = new Float32Array(L), cB = new Float32Array(L);
+    if (kind !== 'scrape') {
+      const cols = loadColours(kind), wts = cols.map(() => new Float32Array(L)), tex = fbm(L, 0.6);
+      cols.forEach((c, k) => {
+        const whole = cols.length === 1 && rng() < 0.6;
+        for (let b = whole ? 1 : 1 + (rng() * 3 | 0); b--;) {
+          const at = whole ? L / 2 : rng() * L, w = whole ? L * 0.9 : L * sample(0.04, 0.7, 0.7), amp = 0.5 + rng();
+          for (let i = 0; i < L; i++) wts[k][i] += amp * Math.exp(-(((i - at) / w) ** 4));
+        }
+      });
+      const want = (0.5 + rng() * 1.4) * (kind === 'kiss' ? 0.15 : g0) * len;
+      let sum = 0;
+      for (let i = 0; i < L; i++) {
+        let a = 0, s = 0, r = 0, g = 0, b = 0;
+        cols.forEach((c, k) => {
+          const v = wts[k][i], v3 = v * v * v;
+          a += v; s += v3; r += c[0] * v3; g += c[1] * v3; b += c[2] * v3;
+        });
+        carry[i] = a * Math.exp(0.35 * tex[i]);
+        sum += carry[i];
+        if (s > 0) { cR[i] = r / s; cG[i] = g / s; cB[i] = b / s; }
+      }
+      const k = want * L / (sum || 1);
+      for (let i = 0; i < L; i++) carry[i] *= k * E[i];
+    }
+    const fast = early ? 1.6 : 1;
+    const speed = fast * along / (4 + rng() * 5) * (1.25 - 0.45 * Math.min(1, L / across)); // cells/s
+    return { kind, horiz, along, across, L, a0, len, dir, s0, steps, g0, rough, A, B, C, E, F, pressure, drift, pace,
+      wob, omega, S1, S2, S3, omegaS, stick, mix: [1, 0, 0], carry, cR, cG, cB, speed, tail: Math.max(20, along * 0.05) * g0,
+      step: 0, pos: 0, off: 0, run: new Float32Array(L), hS: new Float32Array(L), ix: new Int32Array(L) };
+  }
+
+  // what moved this frame, and where: for the dirty rectangle and the sound
+  let dx0, dy0, dx1, dy1, rub;
+  const dirty = (x0, y0, x1, y1) => {
+    if (x0 < dx0) dx0 = x0; if (y0 < dy0) dy0 = y0; if (x1 > dx1) dx1 = x1; if (y1 > dy1) dy1 = y1;
+  };
+
+  // The blade over one row (s along its drag).
+  function bladeStep(p, s, first, last) {
+    const { L, carry, cR, cG, cB, A, B, C, E, F, hS, run, ix, across, horiz } = p;
+    const t = p.step, phi = t * p.omega, cs = Math.cos(phi), sn = Math.sin(phi);
+    const v = p.mix, S1 = p.S1, S2 = p.S2, S3 = p.S3, unstick = 1 - p.stick;
+    for (let j = 0; j < 3; j++) v[j] += gauss() * p.omegaS;
+    { const n = Math.hypot(v[0], v[1], v[2]); v[0] /= n; v[1] /= n; v[2] /= n; }
+    const m1 = v[0], m2 = v[1], m3 = v[2];
+    const pr = p.g0 * Math.exp(0.3 * p.pressure[Math.min(t, p.steps - 1)]);
+    // it wanders a little across its way, a cell a step at most
+    const want = Math.round(p.wob * p.drift[Math.min(t, p.steps - 1)]);
+    p.off += clamp(want - p.off, -1, 1);
+    const a0 = p.a0 + p.off;
+    if (s < 0 || s >= p.along) return;
+    first = !p.started; p.started = true;
+    // the paint's surface under the blade, smoothed along it and along the drag
+    let lo = L, hi = -1;
+    for (let i = 0; i < L; i++) {
+      const a = a0 + i;
+      if (a < 0 || a >= across) { ix[i] = -1; continue; }
+      const k = horiz ? a * GW + s : s * GW + a;
+      ix[i] = k;
+      if (i < lo) lo = i; hi = i;
+      const h = hd[k] + FELT * weave[k];
+      run[i] = first ? h : run[i] + (h - run[i]) * 0.08;
+    }
+    if (hi < 0) return;
+    // a box along the blade, of radius R, by running sums
+    const R = 6;
+    let acc = 0, cnt = 0;
+    for (let i = lo; i <= Math.min(hi, lo + R); i++) { acc += hd[ix[i]] + FELT * weave[ix[i]]; cnt++; }
+    for (let i = lo; i <= hi; i++) {
+      hS[i] = acc / cnt;
+      const ad = i + R + 1, rm = i - R;
+      if (ad <= hi) { acc += hd[ix[ad]] + FELT * weave[ix[ad]]; cnt++; }
+      if (rm >= lo) { acc -= hd[ix[rm]] + FELT * weave[ix[rm]]; cnt--; }
+    }
+    const kind = p.kind, rough = p.rough, tail = p.tail;
+    let moved = 0;
+    for (let i = lo; i <= hi; i++) {
+      const k = ix[i];
+      const g = Math.max(0, 1 + rough * (A[i] + 0.6 * (cs * B[i] + sn * C[i])) + F[i]) * pr;
+      const ref = 0.5 * (hS[i] + run[i]), hdry = hd[k] + FELT * weave[k], h = hw[k];
+      let a = carry[i];
+      if (kind === 'kiss') {
+        // only the tops of the relief touch the paint on the blade
+        const top = hdry + h - ref, touchIt = clamp(top / 0.07 + 0.35 * (g - p.g0) / p.g0, 0, 1);
+        if (touchIt > 0 && a > 0) {
+          const dep = touchIt * 0.22 * (1 - Math.exp(-a / tail));
+          if (!(dep > 0)) continue;
+          const tt = dep / (h * TOP + dep);
+          wR[k] += (cR[i] - wR[k]) * tt; wG[k] += (cG[i] - wG[k]) * tt; wB[k] += (cB[i] - wB[k]) * tt;
+          hw[k] = h + dep; carry[i] = a - dep; moved += dep;
+        }
+        continue;
+      }
+      const gEff = Math.max(0, g + FLEX * (ref - hdry)), ex = h - gEff;
+      if (ex > 0) { // scraped up
+        const pick = ex * KP * E[i];
+        if (!(pick > 0)) continue;
+        const tt = pick / (a + pick);
+        cR[i] += (wR[k] - cR[i]) * tt; cG[i] += (wG[k] - cG[i]) * tt; cB[i] += (wB[k] - cB[i]) * tt;
+        hw[k] = h - pick; carry[i] = a + pick; moved += pick;
+      } else if (a > 0) { // laid down, on top of what wet paint is there
+        // it sticks, or skips, sharply
+        const q = 1 - Math.exp(-a / tail);
+        const m = clamp((q * 1.5 - 0.55 - unstick + 0.3 * (m1 * S1[i] + m2 * S2[i] + m3 * S3[i]) + (hdry - ref) / 0.06) / 0.12 + 0.5, 0, 1);
+        let dep = -ex * m * m * (3 - 2 * m) * (0.4 + 0.6 * q);
+        if (first && p.s0 >= 0 && p.s0 < p.along) dep += Math.min(a * 0.02, 0.3); // set down: a lump where it starts
+        dep = Math.min(dep, a);
+        if (!(dep > 0)) continue;
+        if (h > 0) { // what wet paint it slides over, it drags along in what it carries
+          const sm = SMEAR * h / (h + 0.1);
+          cR[i] += (wR[k] - cR[i]) * sm; cG[i] += (wG[k] - cG[i]) * sm; cB[i] += (wB[k] - cB[i]) * sm;
+        }
+        const tt = dep / (h * TOP + dep);
+        wR[k] += (cR[i] - wR[k]) * tt; wG[k] += (cG[i] - wG[k]) * tt; wB[k] += (cB[i] - wB[k]) * tt;
+        hw[k] = h + dep; carry[i] = a - dep; moved += dep;
+      }
+    }
+    if (last) { // lifted: what is left on it drops off just ahead of its edge, a ridge
+      const wide = 2 + rng() * 4, rows = Math.ceil(wide * 2.5);
+      for (let i = lo; i <= hi; i++) {
+        const a = carry[i], all = Math.min(a * 0.35, 0.9) * clamp(1 + 0.5 * A[i], 0.2, 2);
+        if (!(all > 0)) continue;
+        for (let j = 0; j < rows; j++) {
+          const r = s + p.dir * j;
+          if (r < 0 || r >= p.along) break;
+          const k = horiz ? (a0 + i) * GW + r : r * GW + a0 + i;
+          const dep = all * (1 - Math.exp(-1 / wide)) * Math.exp(-j / wide) * (0.7 + 0.6 * rng());
+          const tt = dep / (hw[k] * TOP + dep);
+          wR[k] += (cR[i] - wR[k]) * tt; wG[k] += (cG[i] - wG[k]) * tt; wB[k] += (cB[i] - wB[k]) * tt;
+          hw[k] += dep;
+        }
+        carry[i] = a - all;
+      }
+      const e = p.dir * rows;
+      if (horiz) dirty(Math.min(s, s + e) - 1, a0 + lo - 1, Math.max(s, s + e) + 1, a0 + hi + 1);
+      else dirty(a0 + lo - 1, Math.min(s, s + e) - 1, a0 + hi + 1, Math.max(s, s + e) + 1);
+    }
+    // the paint on the blade creeps a little along it
+    let pa = carry[lo], pr2 = cR[lo], pg = cG[lo], pb = cB[lo];
+    for (let i = lo + 1; i < hi; i++) {
+      const e = 0.04, a = carry[i], na = carry[i + 1];
+      const ta = a + e * (pa + na - 2 * a);
+      if (pa + na > 0 && ta > 0) {
+        const wl = e * pa / ta, wr = e * na / ta, wc = 1 - wl - wr;
+        const r = cR[i], g = cG[i], b = cB[i];
+        cR[i] = r * wc + pr2 * wl + cR[i + 1] * wr; cG[i] = g * wc + pg * wl + cG[i + 1] * wr; cB[i] = b * wc + pb * wl + cB[i + 1] * wr;
+        pr2 = r; pg = g; pb = b;
+      } else { pr2 = cR[i]; pg = cG[i]; pb = cB[i]; }
+      pa = a; carry[i] = ta;
+    }
+    rub += moved;
+    const b0 = a0 + lo, b1 = a0 + hi;
+    if (horiz) dirty(s - 1, b0 - 1, s + 1, b1 + 1); else dirty(b0 - 1, s - 1, b1 + 1, s + 1);
+  }
+
+  // ---- drying ----
+  // A row at a time, all the rows every SWEEP s: some of each cell's wet
+  // paint becomes dry paint, the dry colour taken so that the cell looks
+  // just as it did; and the dry relief sinks a little.
+  let dryRow = 0, dryAcc = 0;
+  const KEEP = Math.exp(-SWEEP / TAU_DRY), SINK = Math.exp(-SWEEP / TAU_RELIEF);
+  function dry(dt) {
+    dryAcc += GH * dt / SWEEP;
+    let n = dryAcc | 0;
+    dryAcc -= n;
+    if (!n) return;
+    const y0 = dryRow;
+    for (; n--; dryRow = (dryRow + 1) % GH) {
+      for (let k = dryRow * GW, e = k + GW; k < e; k++) {
+        const h = hw[k];
+        if (h < 1e-4) { hd[k] = (hd[k] + h) * SINK; hw[k] = 0; continue; }
+        const h2 = h * KEEP;
+        // display = dry·o + wet·(1 − o), o = exp(−h/H0), kept as it is
+        const u = Math.exp((h2 - h) / H0), v = 1 - u;
+        dR[k] = dR[k] * u + wR[k] * v; dG[k] = dG[k] * u + wG[k] * v; dB[k] = dB[k] * u + wB[k] * v;
+        hd[k] = (hd[k] + h - h2) * SINK; hw[k] = h2;
+      }
+    }
+    // drawn on their own: whole rows, which would stretch the blade's dirty rectangle over everything
+    const y1 = (dryRow - 1 + GH) % GH;
+    if (y1 >= y0) draw(0, y0, GW - 1, y1); else { draw(0, y0, GW - 1, GH - 1); draw(0, 0, GW - 1, y1); }
+  }
+
+  // ---- drawing ----
+  // Each cell's colour, the wet over the dry, lit by a window up to the left:
+  // its relief (the dry and wet paint's thickness, and the weave) shading it,
+  // and the oil shining where it stands up towards the light.
+  const LX = -0.45, LY = -0.55, LZ = 0.70, ln = Math.hypot(LX, LY, LZ);
+  const lx = LX / ln, ly = LY / ln, lz = LZ / ln;
+  const hx = lx, hy = ly, hz = lz + 1, hn = Math.hypot(hx, hy, hz);
+  const HX = hx / hn, HY = hy / hn, HZ = hz / hn;
+  const RELIEF = 2.2 / CELL;
+  const height = k => hd[k] + hw[k] + weave[k];
+  function draw(x0, y0, x1, y1) {
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(GW - 1, x1); y1 = Math.min(GH - 1, y1);
+    if (x1 < x0 || y1 < y0) return;
+    for (let y = y0; y <= y1; y++) {
+      const up = y > 0 ? -GW : 0, dn = y < GH - 1 ? GW : 0;
+      for (let x = x0, k = y * GW + x0; x <= x1; x++, k++) {
+        const h = hw[k], o = Math.exp(-h / H0), w = 1 - o;
+        let r = dR[k] * o + wR[k] * w, g = dG[k] * o + wG[k] * w, b = dB[k] * o + wB[k] * w;
+        const l = x > 0 ? k - 1 : k, rr = x < GW - 1 ? k + 1 : k;
+        const nx = -(height(rr) - height(l)) * RELIEF, ny = -(height(k + dn) - height(k + up)) * RELIEF;
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        const shade = 1 + 0.55 * ((nx * lx + ny * ly + lz) * inv - lz);
+        const nh = Math.max(0, (nx * HX + ny * HY + HZ) * inv), n2 = nh * nh, n4 = n2 * n2, n8 = n4 * n4, n16 = n8 * n8;
+        const spec = n16 * n16 * (0.04 + 0.22 * w);
+        r = r * shade + spec; g = g * shade + spec; b = b * shade + spec;
+        px[k] = 0xff000000 | LUT[r <= 0 ? 0 : r >= 1 ? 4095 : r * 4095 | 0] |
+          LUT[g <= 0 ? 0 : g >= 1 ? 4095 : g * 4095 | 0] << 8 | LUT[b <= 0 ? 0 : b >= 1 ? 4095 : b * 4095 | 0] << 16;
+      }
+    }
+    ctx.putImageData(img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  }
+
+  // ---- the painter ----
+  // A pass, then a pause as the squeegee is wiped and loaded again, forever.
+  // The first few passes come quicker, so the ground isn't bare for long.
+  let pass = null, rest = 0.6;
+  function advance(dt) {
+    dx0 = dy0 = Infinity; dx1 = dy1 = -Infinity; rub = 0;
+    let pan = 0, moving = 0;
+    if (!pass) {
+      if ((rest -= dt) <= 0) pass = newPass();
+    }
+    if (pass) {
+      const p = pass;
+      const v = p.speed * Math.exp(0.25 * p.pace[Math.min(p.step, p.steps - 1)]);
+      p.pos += v * dt;
+      while (p.step < p.pos && p.step < p.steps) {
+        bladeStep(p, p.s0 + p.dir * p.step, p.step === 0, p.step === p.steps - 1);
+        p.step++;
+      }
+      const s = p.s0 + p.dir * p.step, c = p.a0 + p.L / 2;
+      pan = clamp(((p.horiz ? s : c) / (p.horiz ? GW : GW)) * 2 - 1, -1, 1);
+      moving = v * Math.min(p.L, p.across) / (p.along * p.across) * 4;
+      if (p.step >= p.steps) {
+        pass = null;
+        rest = passes <= FIRST_PASSES ? 0.3 + rng() * 0.4 : 0.6 + sample(0.5, 6, 1.3);
+        showPalette();
+      }
+    }
+    dry(dt);
+    if (dx1 >= dx0) draw(dx0, dy0, dx1, dy1);
+    return { dt, rub: rub / (dt * Math.max(GW, GH) * 24 + 1e-9), moving, pan };
+  }
+
+  function showPalette() {
+    swatchBox.replaceChildren(...pal.paint.map(([h]) => {
+      const s = document.createElement('span');
+      s.style.background = h;
+      return s;
+    }));
+    hintText.textContent = (touch ? 'after ' : 'colours after ') + pal.name +
+      (paused ? ' · paused' : '') +
+      (touch ? ` · tap: ${paused ? 'resume' : 'pause'}` : ` · click: ${paused ? 'resume' : 'pause'} · M: music · Q: squeegee · S: save PNG`);
+  }
+
+  // Click / tap pauses and resumes the painting; while paused the hint stays up.
+  // The screen is kept awake while it goes on, as for a video.
+  let paused = false;
+  const awake = PD.screenAwake();
+  canvas.addEventListener('click', () => {
+    paused = !paused;
+    awake(!paused);
+    syncSound();
+    showPalette();
+    showHint();
+  });
+
+  // Sound (squeegee-music.js), off until asked for: browsers only let sound
+  // start from a click or a key press. The squeegee switch: the blade heard
+  // as it drags, told every frame how much paint it moves and where. The
+  // music, after Steve Reich, never goes without it: turning the music on
+  // turns the squeegee on, and turning the squeegee off turns the music off.
+  const music = SqueegeeMusic.player(seed);
+  addEventListener('squeegee', e => music.hear(e.detail));
+  let musicOn = false, scrapeOn = false;
+  const syncSound = () => (musicOn || scrapeOn) && !paused ? music.play(musicOn) : music.stop();
+  function setSound(m, s) {
+    musicOn = m; scrapeOn = s || m;
+    syncSound();
+    sound.textContent = `♪ music: ${musicOn ? 'on' : 'off'}`;
+    sound.setAttribute('aria-pressed', musicOn);
+    scrapeButton.textContent = `∘ squeegee: ${scrapeOn ? 'on' : 'off'}`;
+    scrapeButton.setAttribute('aria-pressed', scrapeOn);
+    showHint();
+  }
+  const toggleMusic = () => setSound(!musicOn, scrapeOn);
+  const toggleScrape = () => setSound(musicOn && !scrapeOn, !scrapeOn);
+  sound.addEventListener('click', toggleMusic);
+  scrapeButton.addEventListener('click', toggleScrape);
+
+  // One painting per page load: it is never restarted, only reloading the
+  // page begins a new one.
+  function start() {
+    ground(pal);
+    draw(0, 0, GW - 1, GH - 1);
+    document.body.style.background = '#' + [dR[0], dG[0], dB[0]].map(v => LUT[v * 4095 | 0].toString(16).padStart(2, '0')).join('');
+    showPalette();
+    showHint();
+    awake(true);
+    let last;
+    // time spent in a hidden tab, or while paused, doesn't pile up into a burst
+    const frame = now => {
+      const dt = Math.min(100, now - (last ?? now)) / 1000;
+      last = now;
+      if (!paused && dt > 0) dispatchEvent(new CustomEvent('squeegee', { detail: advance(dt) }));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // the hint (with the colours in play) comes back while the mouse moves
+  let lastMove = 0;
+  window.addEventListener('mousemove', () => {
+    const now = performance.now();
+    if (now - lastMove > 500) { lastMove = now; showHint(); }
+  });
+  window.addEventListener('keydown', e => {
+    if ((e.key === 'm' || e.key === 'M') && !e.repeat) toggleMusic();
+    if ((e.key === 'q' || e.key === 'Q') && !e.repeat) toggleScrape();
+    if (e.key === 's' || e.key === 'S') {
+      const a = document.createElement('a');
+      a.download = `squeegee-dreams-${seed}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+  });
+  let ht;
+  function showHint() {
+    hint.classList.remove('hidden');
+    sounds.classList.remove('dim');
+    clearTimeout(ht);
+    if (!paused) ht = setTimeout(() => { hint.classList.add('hidden'); sounds.classList.add('dim'); }, 4000);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
