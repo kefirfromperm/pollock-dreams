@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soap Bubble</title>
+<title>Soap Bubble – Endless Generative Art of a Soap Film</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="A soap film stretched flat and clear over the dark, trembling forever: wherever its waves tilt it, it catches the light in the colours of thin films, its glares gurgling.">
+<link rel="canonical" href="https://digitalartmeditation.com/soap-bubble.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="Soap Bubble">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="Soap Bubble">
 <meta name="twitter:description" content="A soap film stretched flat and clear over the dark, trembling forever: wherever its waves tilt it, it catches the light in the colours of thin films, its glares gurgling.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-soap-bubble.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Soap Bubble",
+  "description": "A soap film stretched flat and clear over the dark, trembling forever: wherever its waves tilt it, it catches the light in the colours of thin films, its glares gurgling.",
+  "url": "https://digitalartmeditation.com/soap-bubble.html",
+  "image": "https://digitalartmeditation.com/og/og-soap-bubble.png",
+  "artform": "Generative art",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
   canvas {
@@ -53,10 +74,15 @@
   }
   #sounds.dim button { opacity: .35; }
   #sounds button:hover, #sounds button:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Soap Bubble</h1>
+  <p>A soap film stretched flat and clear over the dark, trembling forever: wherever its waves tilt it, it catches the light in the colours of thin films, its glares gurgling.</p>
+</div>
+<canvas id="c" role="img" aria-label="A trembling soap film in the dark, its waves shining in bands of gold, magenta and blue, glinting with small glares"></canvas>
 <div id="hint"><div id="spectrum"></div><div id="hintText"></div></div>
 <div id="sounds"><button id="gurgle" type="button" aria-pressed="false">∘ gurgle: off</button></div>
 <script src="pollock.js"></script>

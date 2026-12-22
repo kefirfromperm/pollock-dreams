@@ -12,7 +12,7 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roman Town</title>
+<title>Roman Town – Endless Generative Town Seen from Above</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="A small Roman town seen from straight above, lit by the sun or the moon as they stand by your clock: its forum, baths, theatre and arena, houses and fields, and its people at their trades, to be watched and heard, on and on.">
@@ -30,6 +30,26 @@
 <meta name="twitter:title" content="Roman Town">
 <meta name="twitter:description" content="A small Roman town seen from straight above, lit by the sun or the moon as they stand by your clock: its forum, baths, theatre and arena, houses and fields, and its people at their trades, to be watched and heard, on and on.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-roman-town.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Roman Town",
+  "description": "A small Roman town seen from straight above, lit by the sun or the moon as they stand by your clock: its forum, baths, theatre and arena, houses and fields, and its people at their trades, to be watched and heard, on and on.",
+  "url": "https://digitalartmeditation.com/roman-town.html",
+  "image": "https://digitalartmeditation.com/og/og-roman-town.png",
+  "artform": "Generative art",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1915; }
   canvas {
@@ -58,10 +78,15 @@
     padding: 6px 10px; border: 0; border-radius: 4px; cursor: pointer;
   }
   #who i { font-style: normal; color: #e6c98e; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Roman Town</h1>
+  <p>A small Roman town seen from straight above, lit by the sun or the moon as they stand by your clock: its forum, baths, theatre and arena, houses and fields, and its people at their trades, to be watched and heard, on and on.</p>
+</div>
+<canvas id="c" role="img" aria-label="A small Roman town seen from straight above in the morning sun: its oval walls, red-tiled roofs in a grid of streets, forum, theatre and arena, and the fields and woods about it"></canvas>
 <div id="hint"></div>
 <div id="who"></div>
 <button id="sound" type="button" aria-pressed="false">♪ sound: off</button>

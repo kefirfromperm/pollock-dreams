@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Black Holes</title>
+<title>Black Holes – Endless Generative Art of Gravity and Dust</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="A small universe of black holes and dust held together by nothing but gravity: dust falls into space's wells and collapses, holes dance, merge and evaporate into light, and the light, meeting light, is dust again, forever.">
+<link rel="canonical" href="https://digitalartmeditation.com/black-holes.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="Black Holes">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="Black Holes">
 <meta name="twitter:description" content="A small universe of black holes and dust held together by nothing but gravity: dust falls into space's wells and collapses, holes dance, merge and evaporate into light, and the light, meeting light, is dust again, forever.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-black-holes.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Black Holes",
+  "description": "A small universe of black holes and dust held together by nothing but gravity: dust falls into space's wells and collapses, holes dance, merge and evaporate into light, and the light, meeting light, is dust again, forever.",
+  "url": "https://digitalartmeditation.com/black-holes.html",
+  "image": "https://digitalartmeditation.com/og/og-black-holes.png",
+  "artform": "Generative art",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1c1c; }
   canvas {
@@ -56,10 +77,15 @@
   }
   #sounds.dim button { opacity: .35; }
   #sounds button:hover, #sounds button:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Black Holes</h1>
+  <p>A small universe of black holes and dust held together by nothing but gravity: dust falls into space's wells and collapses, holes dance, merge and evaporate into light, and the light, meeting light, is dust again, forever.</p>
+</div>
+<canvas id="c" role="img" aria-label="Black holes in dark dust, their wells glowing red, pale rings of gravitational waves crossing the dust"></canvas>
 <div id="hint"><div id="spectrum"></div><div id="hintText"></div></div>
 <div id="sounds">
   <button id="waves" type="button" aria-pressed="false">∘ waves: off</button>

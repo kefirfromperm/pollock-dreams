@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pour Dreams</title>
+<title>Pour Dreams – Endless Generative Poured Painting</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Glossy, thick paint poured onto a canvas forever, each new pour pushing the old paint aside without ever mixing with it.">
+<link rel="canonical" href="https://digitalartmeditation.com/pour-dreams.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="Pour Dreams">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="Pour Dreams">
 <meta name="twitter:description" content="Glossy, thick paint poured onto a canvas forever, each new pour pushing the old paint aside without ever mixing with it.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-pour.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Pour Dreams",
+  "description": "Glossy, thick paint poured onto a canvas forever, each new pour pushing the old paint aside without ever mixing with it.",
+  "url": "https://digitalartmeditation.com/pour-dreams.html",
+  "image": "https://digitalartmeditation.com/og/og-pour.png",
+  "artform": "Generative poured painting",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #d9c7a3; }
   canvas {
@@ -57,10 +78,15 @@
   }
   #sounds.dim button { opacity: .35; }
   #sounds button:hover, #sounds button:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Pour Dreams</h1>
+  <p>Glossy, thick paint poured onto a canvas forever, each new pour pushing the old paint aside without ever mixing with it.</p>
+</div>
+<canvas id="c" role="img" aria-label="Glossy poured paint in teal, ink and sky blue, each pour pushing the others aside"></canvas>
 <div id="hint"><div id="swatches"></div><div id="hintText"></div></div>
 <div id="sounds">
   <button id="gurgle" type="button" aria-pressed="false">∘ gurgling: off</button>

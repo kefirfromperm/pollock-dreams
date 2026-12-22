@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Wall</title>
+<title>The Wall – Endless Generative Painting of Peeling Paint</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="An old wall painted over and over, its coats cracking, curling and blowing away in the wind forever, one colour under another.">
+<link rel="canonical" href="https://digitalartmeditation.com/the-wall.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="The Wall">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="The Wall">
 <meta name="twitter:description" content="An old wall painted over and over, its coats cracking, curling and blowing away in the wind forever, one colour under another.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-wall.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "The Wall",
+  "description": "An old wall painted over and over, its coats cracking, curling and blowing away in the wind forever, one colour under another.",
+  "url": "https://digitalartmeditation.com/the-wall.html",
+  "image": "https://digitalartmeditation.com/og/og-wall.png",
+  "artform": "Generative painting",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #8a8a8a; }
   canvas {
@@ -58,11 +79,16 @@
   }
   #sounds.dim button { opacity: .35; }
   #sounds button:hover, #sounds button:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<canvas id="f"></canvas>
+<div class="unseen">
+  <h1>The Wall</h1>
+  <p>An old wall painted over and over, its coats cracking, curling and blowing away in the wind forever, one colour under another.</p>
+</div>
+<canvas id="c" role="img" aria-label="Coats of vivid paint cracked and peeled one under another on an old wall"></canvas>
+<canvas id="f" aria-hidden="true"></canvas>
 <div id="hint"><div id="swatches"></div><div id="hintText"></div></div>
 <div id="sounds">
   <button id="wind" type="button" aria-pressed="false">∘ wind: off</button>

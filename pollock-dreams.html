@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pollock Dreams</title>
+<title>Pollock Dreams – Endless Generative Drip Painting after Jackson Pollock</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="One generative drip painting in the spirit of Jackson Pollock that never stops being poured, its colours drifting from one Pollock combination to the next.">
+<link rel="canonical" href="https://digitalartmeditation.com/pollock-dreams.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="Pollock Dreams">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="Pollock Dreams">
 <meta name="twitter:description" content="One drip painting that never stops being poured, its colours drifting from one Pollock combination to the next.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Pollock Dreams",
+  "description": "One generative drip painting in the spirit of Jackson Pollock that never stops being poured, its colours drifting from one Pollock combination to the next.",
+  "url": "https://digitalartmeditation.com/pollock-dreams.html",
+  "image": "https://digitalartmeditation.com/og/og.png",
+  "artform": "Generative drip painting",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #d9c7a3; }
   canvas {
@@ -54,10 +75,15 @@
   }
   #sound.dim { opacity: .35; }
   #sound:hover, #sound:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Pollock Dreams</h1>
+  <p>One generative drip painting in the spirit of Jackson Pollock that never stops being poured, its colours drifting from one Pollock combination to the next.</p>
+</div>
+<canvas id="c" role="img" aria-label="A dense generative drip painting of yellow, white, red and black poured lines"></canvas>
 <div id="hint"><div id="swatches"></div><div id="hintText"></div></div>
 <button id="sound" type="button" aria-pressed="false">♪ music: off</button>
 <script src="pollock.js"></script>

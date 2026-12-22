@@ -12,10 +12,11 @@
   gtag('config', 'G-8J2V3WVJ2Z');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rectangle Dreams</title>
+<title>Rectangle Dreams – Endless Generative Painting of Fractal Rectangles</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="One generative painting of fractal rectangles that never stops being painted, its colours walking around the whole colour wheel in harmony.">
+<link rel="canonical" href="https://digitalartmeditation.com/rectangle-dreams.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digital Art Meditation">
 <meta property="og:title" content="Rectangle Dreams">
@@ -29,6 +30,26 @@
 <meta name="twitter:title" content="Rectangle Dreams">
 <meta name="twitter:description" content="Fractal rectangles glazed one over another forever, their colours walking around the whole colour wheel in harmony.">
 <meta name="twitter:image" content="https://digitalartmeditation.com/og/og-rectangles.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": "Rectangle Dreams",
+  "description": "One generative painting of fractal rectangles that never stops being painted, its colours walking around the whole colour wheel in harmony.",
+  "url": "https://digitalartmeditation.com/rectangle-dreams.html",
+  "image": "https://digitalartmeditation.com/og/og-rectangles.png",
+  "artform": "Generative painting",
+  "creator": {
+    "@type": "Person",
+    "name": "Vitalii Samolovskikh"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Digital Art Meditation",
+    "url": "https://digitalartmeditation.com/"
+  }
+}
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #d9c7a3; }
   canvas {
@@ -54,10 +75,15 @@
   }
   #sound.dim { opacity: .35; }
   #sound:hover, #sound:focus-visible { opacity: 1; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="unseen">
+  <h1>Rectangle Dreams</h1>
+  <p>One generative painting of fractal rectangles that never stops being painted, its colours walking around the whole colour wheel in harmony.</p>
+</div>
+<canvas id="c" role="img" aria-label="Generative rectangles of ochre, lilac, pink and blue glazed one over another"></canvas>
 <div id="hint"><div id="swatches"></div><div id="hintText"></div></div>
 <button id="sound" type="button" aria-pressed="false">♪ music: off</button>
 <script src="pollock.js"></script>
